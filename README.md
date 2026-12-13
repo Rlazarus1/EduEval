@@ -47,3 +47,7 @@ The demo users in `js/storage.js` have plain-text passwords and are only there f
 ## Notes
 
 This is a front-end prototype: auth and data live in the browser's `localStorage`, so it isn't meant for real exams as is.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
