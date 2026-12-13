@@ -40,6 +40,10 @@ Demo logins (seeded on first load, see `js/storage.js`):
 | Admin | admin@test.com | 123456 |
 | Student | rohit@test.com | 123456 |
 
+## Demo-only credentials
+
+The demo users in `js/storage.js` have plain-text passwords and are only there for trying the app locally. They aren't real accounts and this setup isn't meant for production. A real deployment would handle login on a server and store passwords hashed (for example with bcrypt).
+
 ## Notes
 
 This is a front-end prototype: auth and data live in the browser's `localStorage`, so it isn't meant for real exams as is.
