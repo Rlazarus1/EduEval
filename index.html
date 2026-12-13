@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduEval Pro — College ERP Evaluation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #1a56db;
+      --accent-soft: #e8f0fe;
+      --accent-text: #1239a5;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #64748b;
+      --border: rgba(15,23,42,0.1);
+      --border-strong: rgba(15,23,42,0.2);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: 'Sora', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --row-hover: rgba(26,86,219,0.04);
+    }
+
+    body {
+      font-family: var(--font);
+      background: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #erp-root,
+    .view-app-frame {
+      display: flex;
+      width: 100%;
+      max-width: 1200px;
+      height: 700px;
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(15,23,42,0.12);
+    }
+
+    .view-layer {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #e2e8f0;
+      box-sizing: border-box;
+      z-index: 20;
+    }
+
+    #login-view.view-layer { z-index: 30; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: var(--sidebar-bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-logo {
+      padding: 20px 18px 14px;
+      border-bottom: 0.5px solid rgba(255,255,255,0.07);
+    }
+    .logo-tag {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: #475569;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .logo-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: #f1f5f9;
+      letter-spacing: -0.02em;
+    }
+    .logo-name span { color: #3b82f6; }
+
+    .sidebar-section {
+      padding: 14px 12px 4px;
+      font-size: 10px;
+      font-family: var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #334155;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px 8px 14px;
+      margin: 1px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--sidebar-text);
+      transition: background 0.12s, color 0.12s;
+      user-select: none;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: #cbd5e1; }
+    .nav-item.active { background: rgba(59,130,246,0.18); color: #93c5fd; }
+    .nav-item .icon { font-size: 14px; }
+    .nav-badge {
+      margin-left: auto;
+      background: #1d4ed8;
+      color: #bfdbfe;
+      font-size: 10px;
+      font-family: var(--mono);
+      padding: 1px 7px;
+      border-radius: 20px;
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding: 12px;
+      border-top: 0.5px solid rgba(255,255,255,0.06);
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+    }
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; color: #bfdbfe;
+      font-family: var(--mono);
+      flex-shrink: 0;
+    }
+    .user-info .name { font-size: 12px; font-weight: 500; color: #e2e8f0; }
+    .user-info .role { font-size: 10px; color: #475569; font-family: var(--mono); }
+
+    /* ── MAIN AREA ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      height: 54px;
+      border-bottom: 0.5px solid var(--border);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+    }
+    .topbar-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--mono);
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: var(--font);
+      border-radius: 7px;
+      cursor: pointer;
+      border: 0.5px solid var(--border-strong);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background 0.1s;
+    }
+    .btn:hover { background: var(--bg-secondary); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: #1239a5; border-color: #1239a5; }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    .btn-danger { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+
+    /* ── CONTENT & PAGES ── */
+    .content { flex: 1; overflow-y: auto; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      padding: 18px 20px 14px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .page-header h2 {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .page-header p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ── METRICS ── */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 20px;
+    }
+    .metric-card {
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      margin-bottom: 6px;
+    }
+    .metric-val {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.03em;
+    }
+    .metric-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+    .metric-up { color: #16a34a; }
+    .metric-down { color: #dc2626; }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-size: 11px;
+      font-family: var(--mono);
+      color: var(--text-secondary);
+      padding: 4px 20px 8px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── TABLE ── */
+    .table-wrap { padding: 0 20px 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      text-align: left;
+      font-size: 10.5px;
+      font-family: var(--mono);
+      color: var(--text-secondary);
+      padding: 8px 10px;
+      border-bottom: 0.5px solid var(--border);
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 0.5px solid var(--border);
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+    tr:hover td { background: var(--row-hover); }
+    tr:last-child td { border-bottom: none; }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10.5px;
+      font-family: var(--mono);
+      font-weight: 500;
+    }
+    .badge-live     { background: #dcfce7; color: #166534; }
+    .badge-scheduled{ background: #dbeafe; color: #1e40af; }
+    .badge-draft    { background: var(--bg-secondary); color: var(--text-secondary); border: 0.5px solid var(--border); }
+    .badge-ended    { background: #fef3c7; color: #92400e; }
+    .badge-active   { background: #dcfce7; color: #166534; }
+    .badge-atrisk   { background: #fef3c7; color: #92400e; }
+    .badge-probation{ background: #fee2e2; color: #991b1b; }
+
+    /* ── FORM ── */
+    .form-section { padding: 16px 20px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field.full { grid-column: 1 / -1; }
+    label { font-size: 11.5px; color: var(--text-secondary); font-weight: 500; }
+    input[type=text], input[type=number], input[type=date],
+    input[type=time], select, textarea {
+      font-family: var(--font);
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 0.5px solid var(--border-strong);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.12s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(26,86,219,0.12);
+    }
+    textarea { resize: vertical; min-height: 72px; }
+
+    /* ── QUESTION BLOCKS ── */
+    .q-block {
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      padding: 14px;
+      margin: 0 20px 10px;
+      position: relative;
+    }
+    .q-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .q-num {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 10px;
+      font-family: var(--mono);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .q-type-tag {
+      font-size: 10px;
+      font-family: var(--mono);
+      color: var(--text-secondary);
+      padding: 2px 7px;
+      border: 0.5px solid var(--border);
+      border-radius: 5px;
+    }
+    .q-marks { margin-left: auto; font-size: 11px; font-family: var(--mono); color: var(--text-secondary); }
+    .q-text { font-size: 13px; color: var(--text-primary); font-weight: 500; }
+    .q-options { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .q-option {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12.5px; color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.1s, background 0.1s;
+    }
+    .q-option:hover { border-color: var(--accent); color: var(--accent-text); }
+    .q-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 500;
+    }
+    .option-circle {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 1.5px solid currentColor;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-size: 9px; font-weight: 600;
+    }
+
+    /* ── TAKE EXAM ── */
+    .exam-meta-bar {
+      display: flex; align-items: center; gap: 14px;
+      padding: 10px 20px;
+      border-bottom: 0.5px solid var(--border);
+      background: var(--accent-soft);
+    }
+    .em-title { font-size: 14px; font-weight: 600; color: var(--accent-text); }
+    .timer-chip {
+      margin-left: auto;
+      display: flex; align-items: center; gap: 6px;
+      background: white;
+      border: 0.5px solid rgba(26,86,219,0.25);
+      border-radius: 8px;
+      padding: 4px 14px;
+      font-size: 15px;
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .q-nav {
+      display: flex; gap: 5px; flex-wrap: wrap;
+      padding: 10px 20px;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .q-nav-btn {
+      width: 30px; height: 30px;
+      border-radius: 6px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-secondary);
+      font-size: 11px;
+      font-family: var(--mono);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary);
+      transition: all 0.1s;
+    }
+    .q-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .q-nav-btn.answered { background: var(--accent-soft); border-color: rgba(26,86,219,0.3); color: var(--accent-text); }
+    .q-nav-btn.current { background: var(--accent); border-color: var(--accent); color: white; }
+
+    .exam-actions {
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 0.5px solid var(--border);
+      flex-shrink: 0;
+    }
+    .answered-status { font-size: 12px; color: var(--text-secondary); font-family: var(--mono); }
+
+    /* ── RESULTS ── */
+    .result-card {
+      margin: 0 20px 10px;
+      padding: 14px 16px;
+      background: var(--bg-secondary);
+      border-radius: 10px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .result-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--accent-soft); color: var(--accent-text);
+      font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--mono); flex-shrink: 0;
+    }
+    .result-info { flex: 1; }
+    .result-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+    .result-meta { font-size: 11px; color: var(--text-secondary); font-family: var(--mono); margin-top: 1px; }
+    .score-ring { display: flex; flex-direction: column; align-items: center; min-width: 40px; }
+    .score-val { font-size: 20px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.03em; }
+    .score-total { font-size: 10px; font-family: var(--mono); color: var(--text-secondary); }
+    .progress-bar { height: 5px; border-radius: 3px; background: var(--border); margin-top: 5px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+
+    .grade-badge {
+      padding: 3px 10px; border-radius: 6px;
+      font-size: 12px; font-family: var(--mono); font-weight: 600;
+    }
+    .grade-a  { background: #dcfce7; color: #166534; }
+    .grade-b  { background: var(--accent-soft); color: var(--accent-text); }
+    .grade-c  { background: #fef3c7; color: #92400e; }
+    .grade-f  { background: #fee2e2; color: #991b1b; }
+
+    /* ── CHARTS (dashboard) ── */
+    .chart-row { display: flex; gap: 12px; padding: 0 20px 20px; }
+    .chart-card { flex: 1; background: var(--bg-secondary); border-radius: 10px; padding: 14px; }
+    .chart-title { font-size: 11px; font-family: var(--mono); color: var(--text-secondary); margin-bottom: 10px; }
+    .bar-row { display: flex; gap: 4px; align-items: flex-end; height: 70px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar-fill { width: 100%; border-radius: 3px 3px 0 0; background: var(--accent); transition: height 0.3s; }
+    .bar-lbl { font-size: 9px; font-family: var(--mono); color: var(--text-secondary); }
+    .subject-row { display: flex; flex-direction: column; gap: 9px; }
+    .subj-header { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+    .subj-pct { font-family: var(--mono); font-size: 11px; color: var(--text-secondary); }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,0.4);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 420px;
+      box-shadow: 0 16px 48px rgba(15,23,42,0.2);
+    }
+    .modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: var(--text-primary); }
+    .modal p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 18px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+
+<div id="login-view" class="view-layer">
+  <div style="width:100%;max-width:360px;background:var(--bg-primary);border:0.5px solid var(--border);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,0.12);padding:20px;">
+    <h3 style="font-size:18px;color:var(--text-primary);margin-bottom:6px;">Login</h3>
+    <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Sign in to continue</p>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+      <label for="login-email">Email</label>
+      <input type="text" id="login-email" placeholder="Enter email" />
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+      <label for="login-password">Password</label>
+      <input type="password" id="login-password" placeholder="Enter password" />
+    </div>
+    <div id="login-error" style="min-height:18px;font-size:11px;color:#dc2626;margin:2px 0 8px;font-family:var(--mono);"></div>
+    <button class="btn btn-primary" id="login-btn" style="width:100%;">Login</button>
+  </div>
+</div>
+
+<div id="admin-dashboard-view" class="view-layer">
+<div id="erp-root">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-tag">ERP System</div>
+      <div class="logo-name">Edu<span>Eval</span> Pro</div>
+    </div>
+
+    <div class="sidebar-section">Evaluation</div>
+    <div class="nav-item active" data-page="dashboard">
+      <span class="icon">▦</span> Dashboard
+    </div>
+    <div class="nav-item" data-page="exams">
+      <span class="icon">⊟</span> Exams
+      <span class="nav-badge" id="exam-count-badge">4</span>
+    </div>
+    <div class="nav-item" data-page="create">
+      <span class="icon">⊕</span> Create Exam
+    </div>
+    <div class="nav-item" data-page="take">
+      <span class="icon">✎</span> Take Exam
+    </div>
+    <div class="nav-item" data-page="results">
+      <span class="icon">◈</span> Results
+    </div>
+    <div class="sidebar-section">Academic</div>
+    <div class="nav-item" data-page="students">
+      <span class="icon">◻</span> Students
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="user-avatar">DR</div>
+        <div class="user-info">
+          <div class="name">Dr. Rajesh M.</div>
+          <div class="role">Faculty · CSE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <span class="topbar-sub" id="page-sub">AY 2025–26 · Sem IV</span>
+      <button class="btn btn-sm btn-primary" id="topbar-action">+ New Exam</button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2>Evaluation Overview</h2>
+          <p>Semester IV · Department of Computer Science &amp; Engineering</p>
+        </div>
+        <div class="metrics-row" id="dashboard-metrics"></div>
+        <div class="section-label">Upcoming &amp; Live Exams</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Exam</th><th>Subject</th><th>Date &amp; Time</th><th>Duration</th><th>Marks</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="dashboard-exams-table"></tbody>
+          </table>
+        </div>
+        <div class="section-label">Performance Analytics</div>
+        <div class="chart-row">
+          <div class="chart-card">
+            <div class="chart-title">SCORE DISTRIBUTION — DSA UT1</div>
+            <div class="bar-row" id="score-dist-chart"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">SUBJECT PERFORMANCE</div>
+            <div class="subject-row" id="subject-perf"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXAMS LIST -->
+      <div class="page" id="page-exams">
+        <div class="page-header">
+          <h2>All Exams</h2>
+          <p>Manage and monitor all evaluations</p>
+        </div>
+        <div class="table-wrap" style="padding-top:14px">
+          <table>
+            <thead>
+              <tr><th>Exam</th><th>Subject</th><th>Questions</th><th>Marks</th><th>Duration</th><th>Submissions</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="all-exams-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CREATE EXAM -->
+      <div class="page" id="page-create">
+        <div class="page-header">
+          <h2>Create New Exam</h2>
+          <p>Configure exam details, add questions, then publish</p>
+        </div>
+        <div class="form-section">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label>Exam Title</label>
+              <input type="text" id="exam-title" placeholder="e.g. Unit Test 2 — Data Structures" />
+            </div>
+            <div class="form-field">
+              <label>Subject</label>
+              <select id="exam-subject">
+                <option value="CSE-301">CSE-301 — Data Structures</option>
+                <option value="CSE-304">CSE-304 — Operating Systems</option>
+                <option value="CSE-305L">CSE-305L — DBMS Lab</option>
+                <option value="CSE-307">CSE-307 — Computer Networks</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Exam Type</label>
+              <select id="exam-type">
+                <option>Unit Test</option>
+                <option>Mid-Term</option>
+                <option>End-Semester</option>
+                <option>Quiz / Assignment</option>
+                <option>Practical Viva</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Date</label>
+              <input type="date" id="exam-date" />
+            </div>
+            <div class="form-field">
+              <label>Start Time</label>
+              <input type="time" id="exam-time" value="10:00" />
+            </div>
+            <div class="form-field">
+              <label>Duration (minutes)</label>
+              <input type="number" id="exam-duration" value="60" min="10" max="300" />
+            </div>
+            <div class="form-field">
+              <label>Total Marks</label>
+              <input type="number" id="exam-marks" value="30" min="5" />
+            </div>
+            <div class="form-field">
+              <label>Negative Marking</label>
+              <select id="exam-negative">
+                <option value="0">None</option>
+                <option value="0.25">-0.25 per wrong</option>
+                <option value="0.5">-0.5 per wrong</option>
+                <option value="1">-1 per wrong</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label>Instructions to Students</label>
+              <textarea id="exam-instructions" placeholder="Attempt all questions. No electronic devices allowed."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Questions</div>
+        <div id="create-questions-list"></div>
+
+        <div style="padding:4px 20px 8px">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Question Text</label>
+              <input type="text" id="new-q-text" placeholder="Enter question..." />
+            </div>
+            <div class="form-field">
+              <label>Marks</label>
+              <input type="number" id="new-q-marks" value="2" min="1" />
+            </div>
+            <div class="form-field">
+              <label>Option A</label>
+              <input type="text" id="new-opt-a" placeholder="Option A" />
+            </div>
+            <div class="form-field">
+              <label>Option B</label>
+              <input type="text" id="new-opt-b" placeholder="Option B" />
+            </div>
+            <div class="form-field">
+              <label>Option C</label>
+              <input type="text" id="new-opt-c" placeholder="Option C" />
+            </div>
+            <div class="form-field">
+              <label>Option D</label>
+              <input type="text" id="new-opt-d" placeholder="Option D" />
+            </div>
+            <div class="form-field full">
+              <label>Correct Answer</label>
+              <select id="new-q-correct">
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div style="padding:4px 20px 20px;display:flex;gap:10px">
+          <button class="btn" id="add-question-btn">+ Add Question</button>
+          <button class="btn btn-primary" style="margin-left:auto" id="save-draft-btn">Save Draft</button>
+          <button class="btn btn-primary" id="publish-exam-btn">Publish Exam</button>
+        </div>
+      </div>
+
+      <!-- STUDENTS -->
+      <div class="page" id="page-students">
+        <div class="page-header">
+          <h2>Students</h2>
+          <p>SE — CSE Division A · <span id="student-count">—</span> students enrolled</p>
+        </div>
+        <div class="table-wrap" style="padding-top:14px">
+          <table>
+            <thead>
+              <tr><th>Roll No.</th><th>Name</th><th>Exams Taken</th><th>Avg Score</th><th>Attendance</th><th>Status</th></tr>
+            </thead>
+            <tbody id="students-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /erp-root -->
+</div><!-- /admin-dashboard-view -->
+
+<div id="student-dashboard-view" class="view-layer"></div>
+
+<div id="exam-view" class="view-layer">
+  <div class="view-app-frame">
+    <div class="main" style="flex:1;display:flex;flex-direction:column;overflow:hidden;width:100%;">
+      <div class="topbar">
+        <div class="topbar-title" id="exam-view-title">Take Exam</div>
+        <span class="topbar-sub" id="exam-view-sub">Student Portal</span>
+        <button class="btn btn-sm" type="button" id="exam-back-btn">← Dashboard</button>
+        <button class="btn btn-sm" type="button" id="logout-exam-btn">Logout</button>
+      </div>
+      <div class="content" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+        <div id="take-exam-select" style="padding:20px;flex:1;overflow-y:auto;">
+          <div class="section-label" style="padding:0 0 10px">Select a live or scheduled exam to attempt</div>
+          <div id="take-exam-list"></div>
+        </div>
+        <div id="take-exam-active" style="display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden;">
+          <div class="exam-meta-bar">
+            <span class="em-title" id="take-exam-title">—</span>
+            <span style="font-size:11px;font-family:var(--mono);color:var(--accent-text)" id="take-exam-code">—</span>
+            <div class="timer-chip" id="timer">⏱ --:--:--</div>
+          </div>
+          <div class="q-nav" id="q-nav"></div>
+          <div style="padding:14px 20px;flex:1;overflow-y:auto" id="question-display"></div>
+          <div class="exam-actions">
+            <span class="answered-status" id="answered-count">Answered: 0 / 0</span>
+            <div style="display:flex;gap:8px">
+              <button class="btn" id="prev-btn">← Prev</button>
+              <button class="btn" id="next-btn">Next →</button>
+              <button class="btn btn-primary" id="submit-exam-btn">Submit Exam</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="result-view" class="view-layer">
+  <div class="view-app-frame">
+    <div class="main" style="flex:1;display:flex;flex-direction:column;overflow:hidden;width:100%;">
+      <div class="topbar">
+        <div class="topbar-title" id="result-view-title">Results</div>
+        <span class="topbar-sub" id="result-view-sub">Evaluation Reports</span>
+        <button class="btn btn-sm" type="button" id="result-back-btn">← Dashboard</button>
+        <button class="btn btn-sm" type="button" id="logout-result-btn">Logout</button>
+      </div>
+      <div class="content" style="flex:1;overflow-y:auto;">
+        <div class="page-header">
+          <h2>Exam Results</h2>
+          <p id="result-view-desc">View student performance and export reports</p>
+        </div>
+        <div style="padding:12px 20px 8px;display:flex;gap:10px;align-items:center">
+          <select id="results-exam-select" style="font-size:12px;padding:6px 10px"></select>
+          <button class="btn btn-sm" id="export-results-btn">Export PDF</button>
+          <button class="btn btn-sm" id="notify-students-btn">Notify Students</button>
+        </div>
+        <div class="section-label" style="padding-top:6px">Student Scores</div>
+        <div id="results-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Confirm</h3>
+    <p id="modal-body">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/storage.js"></script>
+<script src="js/auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
